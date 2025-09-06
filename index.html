@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AI Image Analyzer — Demo</title>
+  <style>
+    :root {
+      --bg: #ffe0f0;
+      --card: #f8bbd0;
+      --accent: #ec4899;
+      --accent2: #f472b6;
+      --muted: #f9a8d4;
+      --glass: rgba(255, 192, 203, 0.10);
+      --highlight: #f472b6;
+      --shadow: 0 8px 32px 0 rgba(236, 72, 153, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: Inter, Segoe UI, Roboto, Arial, sans-serif
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      background: linear-gradient(135deg, #f9a8d4 0%, #f472b6 100%);
+      color: #4b0036;
+      transition: background 0.5s;
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 20px;
+      border-radius: 18px;
+      background: linear-gradient(120deg, var(--card) 60%, var(--accent2) 100%);
+      box-shadow: var(--shadow);
+      animation: fadeIn 1s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      color: #18181b;
+      border-radius: 16px 16px 0 0;
+      padding: 18px 24px 14px 24px;
+      margin: -20px -20px 20px -20px;
+      box-shadow: 0 2px 12px 0 rgba(0,0,0,0.04);
+    }
+    header h1 {
+      color: #18181b !important;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 18px;
+      margin-top: 16px
+    }
+
+    .card {
+      background: linear-gradient(120deg, var(--card) 80%, var(--accent) 100%);
+      padding: 16px;
+      border-radius: 16px;
+      border: 1.5px solid var(--accent2);
+      box-shadow: 0 2px 12px 0 rgba(236,72,153,0.10);
+      transition: box-shadow 0.3s;
+    }
+    .card {
+      /* ...existing code... */
+    }
+    .card {
+      background: #18181b !important;
+      color: #fff !important;
+    }
+    .card h3, .card label, .card textarea, .card button, .card h1, .card .small, .card #dropMessage {
+      color: #fff !important;
+    }
+    .card textarea {
+      background: #23232b !important;
+      border: 1px solid #333 !important;
+    }
+    .uploader {
+      border-color: #f472b6 !important;
+    }
+    .card:hover {
+      box-shadow: 0 4px 24px 0 var(--accent2);
+    }
+    .card:hover {
+      box-shadow: 0 4px 24px 0 var(--accent2);
+    }
+
+    /* uploader */
+    .uploader {
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      border: 2.5px dashed var(--accent2);
+      background: var(--glass);
+      transition: border-color 0.3s, background 0.3s;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .uploader.drag {
+      border-color: var(--highlight);
+      background: rgba(255,255,255,0.12);
+    }
+
+    .uploader input {
+      display: none
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px
+    }
+
+    button {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 2px 8px 0 rgba(236,72,153,0.10);
+      transition: background 0.2s, color 0.2s;
+    }
+    button:hover {
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      color: #4b0036;
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      border-radius: 8px
+    }
+
+    .results {
+      margin-top: 10px
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.25);
+      font-size: 13px;
+      margin: 4px
+    }
+
+    /* comments */
+    .comments {
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .comment-row {
+      display: flex;
+      gap: 8px
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 80px;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      color: inherit;
+      padding: 8px;
+      border-radius: 8px
+    }
+
+    .history {
+      max-height: 240px;
+      overflow: auto;
+      margin-top: 8px
+    }
+
+    .history-item {
+      padding: 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      background: rgba(255, 255, 255, 0.02)
+    }
+
+    footer {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--muted)
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header>
+      <div>
+      <h1 style="display: flex; align-items: center;">
+        <span class="header-emoji" style="margin-right: 0.5em;">🤖</span>
+        AI ImagiSent (IA para detectar objetos y sentimientos)
+      </h1>
+      </div>
+  <!-- Eliminado texto de demo local -->
+  </header>
+    <div class="grid">
+      <section class="card">
+        <div class="uploader" id="uploader">
+          <div id="dropMessage">Arrastra o haz click para subir una imagen</div>
+          <input id="fileInput" type="file" accept="image/*">
+          <div class="controls">
+            <button id="btnPick">Seleccionar imagen</button>
+            <button id="btnClear">Limpiar</button>
+          </div>
+          <div id="errorMsg" style="color:#ff6f61; font-weight:bold; margin-top:10px; display:none;"></div>
+        </div>
+
+        <canvas id="canvas"></canvas>
+
+        <div class="results" id="results">
+          <!-- MobileNet labels -->
+          <div id="classification"></div>
+          <div id="detection"></div>
+        </div>
+      </section>
+
+      <aside class="card">
+  <h3>Analizador de sentimientos</h3>
+        <div class="comments">
+          <label for="commentInput" style="font-weight:bold;">Comentario</label>
+          <textarea id="commentInput" placeholder="Escribe un comentario para analizar sentimientos"></textarea>
+          <div class="comment-row">
+            <button id="btnAnalyze">Analizar sentimiento</button>
+          </div>
+          <div id="sentimentBox" style="margin-top:18px;padding:18px 12px 12px 12px;background:#23232b;border-radius:12px;min-height:60px;display:flex;align-items:center;justify-content:center;"></div>
+        </div>
+
+  <!-- Eliminado estado de modelos -->
+
+  <!-- Eliminado footer de notas -->
+      </aside>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <!-- TensorFlow.js core -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js"></script>
+  <!-- WASM backend (opcional) -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-wasm@3.21.0/dist/tf-backend-wasm.js"></script>
+  <!-- Models -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.0/dist/mobilenet.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.2/dist/coco-ssd.min.js"></script>
+
+  <script>
+    // -------------------------------
+    // AI App (single-file demo)
+    // -------------------------------
+
+    class AIApp {
+      constructor() {
+        this.models = {};
+        this.initialized = false;
+        this.canvas = document.getElementById('canvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.img = new Image();
+        this.storageKey = 'ai-image-analyzer-history';
+        this.history = JSON.parse(localStorage.getItem(this.storageKey) || '[]');
+        this.afinn = this._buildAfinn();
+      }
+
+      async init() {
+        try {
+          this._wireUI();
+          await this._setupTF();
+          await this._loadModels();
+          this._setStatus('Modelos cargados ✔️');
+          this.initialized = true;
+          this._renderHistory();
+        } catch (e) {
+          console.error(e);
+          this._setStatus('Error inicializando: ' + e.message);
+        }
+      }
+
+  // _setStatus eliminado
+
+      _wireUI() {
+        const uploader = document.getElementById('uploader');
+        const fileInput = document.getElementById('fileInput');
+        const btnPick = document.getElementById('btnPick');
+        const btnClear = document.getElementById('btnClear');
+        const btnExport = document.getElementById('btnExport');
+
+        uploader.addEventListener('click', (e) => {
+          // Solo abrir el selector si el click es sobre el mensaje, no después de subir imagen
+          if (e.target.id === 'dropMessage') fileInput.click();
+        });
+        btnPick.addEventListener('click', () => fileInput.click());
+        btnClear.addEventListener('click', () => this._clearCanvas());
+  // btnExport eliminado
+
+        fileInput.addEventListener('change', (e) => {
+          const f = e.target.files[0];
+          if (f) {
+            this._hideError();
+            this._loadImageFile(f);
+            // Limpiar el valor para permitir volver a subir la misma imagen si se desea
+            fileInput.value = '';
+          }
+        });
+
+        // drag & drop
+        ['dragenter', 'dragover'].forEach(ev => {
+          uploader.addEventListener(ev, (e) => { e.preventDefault(); uploader.classList.add('drag'); document.getElementById('dropMessage').textContent = 'Suelta la imagen aquí'; });
+        });
+        ['dragleave', 'drop'].forEach(ev => {
+          uploader.addEventListener(ev, (e) => { e.preventDefault(); uploader.classList.remove('drag'); document.getElementById('dropMessage').textContent = 'Arrastra o haz click para subir una imagen'; });
+        });
+        uploader.addEventListener('drop', (e) => {
+          const f = e.dataTransfer.files[0];
+          if (f) {
+            this._hideError();
+            this._loadImageFile(f);
+          }
+        });
+
+        document.getElementById('btnAnalyze').addEventListener('click', () => this._analyzeComment());
+      }
+
+      async _setupTF() {
+        // prefer wasm, fallback to webgl and cpu
+        try {
+          // set path for wasm binaries when using local hosting, adjust if needed
+          if (tf && tf.backend && typeof tf.setWasmPath === 'function') {
+            // when hosting, put wasm at /tfjs-backend-wasm.wasm or adjust
+            tf.setWasmPath('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-wasm@3.21.0/dist/tfjs-backend-wasm.wasm');
+          }
+        } catch (e) {/*ignore*/ }
+
+        const backends = ['wasm', 'webgl', 'cpu'];
+        for (const b of backends) {
+          try {
+            await tf.setBackend(b);
+            await tf.ready();
+            console.log('Backend activo:', tf.getBackend());
+            break;
+          } catch (e) { console.warn('No pudo inicializar backend', b, e) }
+        }
+      }
+
+      async _loadModels() {
+        this.models.classifier = await mobilenet.load({ version: 2, alpha: 1.0 });
+        this.models.detector = await cocoSsd.load();
+      }
+
+      async _loadImageFile(file) {
+        const url = URL.createObjectURL(file);
+        this.img = new Image();
+        this.img.onload = async () => {
+          try {
+            // resize canvas to image size but limit max width
+            const maxWidth = 1000;
+            const scale = Math.min(1, maxWidth / this.img.width);
+            this.canvas.width = Math.round(this.img.width * scale);
+            this.canvas.height = Math.round(this.img.height * scale);
+            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+            this.ctx.drawImage(this.img, 0, 0, this.canvas.width, this.canvas.height);
+            // run analyses
+            await this._classify();
+            await this._detect();
+            URL.revokeObjectURL(url);
+          } catch (err) {
+            this._showError('Error al procesar la imagen. Intenta con otra.');
+            this._clearCanvas();
+          }
+        };
+        this.img.onerror = () => {
+          this._showError('No se pudo cargar la imagen. Usa un archivo válido.');
+          this._clearCanvas();
+        };
+        this.img.src = url;
+      }
+
+      _showError(msg) {
+        const el = document.getElementById('errorMsg');
+        if (el) { el.textContent = msg; el.style.display = 'block'; }
+      }
+      _hideError() {
+        const el = document.getElementById('errorMsg');
+        if (el) { el.textContent = ''; el.style.display = 'none'; }
+      }
+
+      _clearCanvas() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        document.getElementById('classification').innerHTML = '';
+        document.getElementById('detection').innerHTML = '';
+        this._hideError();
+      }
+
+      async _classify() {
+        const el = document.getElementById('classification');
+        el.innerHTML = '';
+        // No mostrar resultado de clasificación
+        // Si quieres seguir usando el análisis de sentimiento automático, puedes dejar la siguiente línea activa:
+        // this._autoAnalyzeSentiment('');
+      }
+
+      _autoAnalyzeSentiment(texto) {
+        if (!texto) return;
+        const res = this._scoreText(texto);
+        const label = res.normalized > 1 ? 'Positivo' : (res.normalized < -1 ? 'Negativo' : 'Neutro');
+        if (label !== 'Neutro') {
+          document.getElementById('sentimentBox').textContent = `Resultado: ${label}`;
+          this._saveHistoryEntry({ type: 'comment', data: { text: texto, res, label }, timestamp: Date.now() });
+          this._renderHistory();
+        } else {
+          document.getElementById('sentimentBox').textContent = '';
+        }
+      }
+
+      async _detect() {
+        const el = document.getElementById('detection');
+        el.innerHTML = '<div class="small">Detectando objetos...</div>';
+        try {
+          const predictions = await this.models.detector.detect(this.canvas);
+          el.innerHTML = '<strong>Detección:</strong>';
+          if (!predictions || predictions.length === 0) {
+            const msg = document.createElement('div');
+            msg.className = 'small';
+            msg.style.color = '#ffd166';
+            msg.textContent = 'No se detectaron objetos en la imagen.';
+            el.appendChild(msg);
+          } else {
+            // Ordenar por score descendente y tomar solo el de mayor score
+            const best = predictions.reduce((a, b) => (a.score > b.score ? a : b));
+            const span = document.createElement('div');
+            span.className = 'badge';
+            span.textContent = `${best.class} — ${(best.score * 100).toFixed(1)}%`;
+            el.appendChild(span);
+            this._drawDetections([best]);
+          }
+        } catch (err) {
+            const msg = err && err.message ? err.message : String(err);
+            this._showError('Error al detectar objetos en la imagen. ' + (msg || 'Ver consola para más detalles'));
+        }
+      }
+
+      _drawDetections(predictions) {
+        const ctx = this.ctx; // image already drawn
+        ctx.lineWidth = Math.max(2, Math.round(Math.min(this.canvas.width, this.canvas.height) / 200));
+        ctx.font = '16px sans-serif';
+        predictions.forEach(p => {
+          const [x, y, w, h] = p.bbox;
+          ctx.strokeStyle = 'var(--highlight)';
+          ctx.beginPath();
+          ctx.rect(x, y, w, h);
+          ctx.stroke();
+          // label background
+          const text = `${p.class} ${(p.score * 100).toFixed(1)}%`;
+          const textWidth = ctx.measureText(text).width;
+          ctx.fillStyle = 'rgba(0,0,0,0.6)';
+          ctx.fillRect(x, y - 20, textWidth + 8, 20);
+          ctx.fillStyle = 'white';
+          ctx.fillText(text, x + 4, y - 4);
+        });
+      }
+
+      // --------------------------
+      // Sentiment analysis (AFINN-based, lightweight)
+      // --------------------------
+      _buildAfinn() {
+        // small subset of AFINN scores for demo; extend as needed
+  const raw = `
+good	3
+great	3
+excellent	4
+amazing	4
+love	3
+like	2
+happy	3
+nice	2
+ok	1
+okay	1
+bad	-3
+terrible	-4
+awful	-4
+hate	-3
+sad	-2
+angry	-3
+disappointed	-2
+# Español positivo
+bueno	3
+genial	3
+excelente	4
+maravilloso	4
+increíble	4
+feliz	3
+alegre	3
+contento	3
+positivo	2
+amor	3
+mejor	2
+agradable	2
+fantástico	4
+perfecto	4
+divertido	2
+encantado	3
+# Español negativo
+malo	-3
+terrible	-4
+horrible	-4
+odio	-3
+triste	-2
+enojado	-3
+decepcionado	-2
+negativo	-2
+peor	-2
+aburrido	-2
+molesto	-2
+desagradable	-2
+desastroso	-4
+fracaso	-3
+`;
+        const map = {};
+        raw.trim().split('\n').forEach(line => { const [w, s] = line.split('\t'); map[w] = parseInt(s, 10) });
+        return map;
+      }
+
+      _scoreText(text) {
+        const words = text.toLowerCase().replace(/[^a-záéíóúñ\s]/g, '').split(/\s+/).filter(Boolean);
+        let score = 0; let count = 0;
+        words.forEach(w => { if (this.afinn[w]) { score += this.afinn[w]; count++; } });
+        const normalized = count ? score / Math.sqrt(count) : 0; // simple normalization
+        return { score, normalized, count };
+      }
+
+      _analyzeComment() {
+        const text = document.getElementById('commentInput').value.trim();
+        if (!text) return alert('Escribe un comentario para analizar');
+        const res = this._scoreText(text);
+        const label = res.normalized > 1 ? 'Positivo' : (res.normalized < -1 ? 'Negativo' : 'Neutro');
+        if (label !== 'Neutro') {
+          const emoji = label === 'Positivo' ? '😊' : (label === 'Negativo' ? '😞' : '😐');
+          const color = label === 'Positivo' ? '#43e97b' : (label === 'Negativo' ? '#ff4d4f' : '#aaa');
+          const confianza = Math.min(Math.abs(res.normalized) * 50, 100); // Escala simple
+          const barra = `<div style="margin-top:8px;width:100%;height:28px;background:#2d3340;border-radius:20px;overflow:hidden;">
+            <div style="height:100%;width:${confianza}%;background:${color};transition:width 0.5s;"></div>
+          </div>`;
+          document.getElementById('sentimentBox').innerHTML = `
+            <div style='display:flex;flex-direction:column;align-items:center;width:100%;'>
+              <div style='display:flex;align-items:center;gap:10px;'>
+                <span style='font-size:2em;'>${emoji}</span>
+                <span style='font-size:1.3em;font-weight:bold;color:${color};'>${label}</span>
+                <span style='color:${color};font-size:1em;'>Confianza: ${confianza.toFixed(0)}%</span>
+              </div>
+              <div style='font-size:0.95em;color:#aaa;margin-top:2px;'>Fuerza del Sentimiento</div>
+              ${barra}
+            </div>
+          `;
+          this._saveHistoryEntry({ type: 'comment', data: { text, res, label }, timestamp: Date.now() });
+          this._renderHistory();
+        } else {
+          document.getElementById('sentimentBox').textContent = '';
+        }
+        document.getElementById('commentInput').value = '';
+      }
+
+      // --------------------------
+      // History & storage
+      // --------------------------
+ 
+    }
+
+   
+    (async () => {
+      const app = new AIApp();
+      await app.init();
+    })();
+  </script>
+</body>
+
+</html>
